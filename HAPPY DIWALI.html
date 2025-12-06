@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <title>जय श्री राम - Happy Diwali 🪔</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      color: #fff6cc;
+      text-align: center;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #330000, #000);
+    }
+
+    h1 {
+      font-size: 70px;
+      margin-top: 60px;
+      color: #ffd700;
+      text-shadow: 0 0 40px #ff6600, 0 0 80px #ff3300, 0 0 120px gold;
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 25px #ff9933, 0 0 40px #ff6600; }
+      to { text-shadow: 0 0 60px gold, 0 0 120px red; }
+    }
+
+    .message {
+      font-size: 24px;
+      margin: 50px auto;
+      max-width: 700px;
+      padding: 25px 35px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 2px solid gold;
+      border-radius: 20px;
+      box-shadow: 0 0 30px gold, 0 0 60px orange;
+      backdrop-filter: blur(5px);
+      animation: fadeIn 3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    button {
+      background: linear-gradient(45deg, gold, orange);
+      color: black;
+      border: none;
+      padding: 15px 30px;
+      font-size: 22px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 0 30px gold;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: linear-gradient(45deg, orange, red);
+      color: white;
+      transform: scale(1.1);
+      box-shadow: 0 0 50px orange;
+    }
+
+    .spark {
+      position: absolute;
+      background: radial-gradient(circle, gold, transparent);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: fall 4s linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🪔 जय श्री राम 🪔</h1>
+
+  <div class="message">
+    🌸✨ <b>आपको और आपके परिवार को दीपावली की हार्दिक शुभकामनाएँ!</b> ✨🌸 <br><br>
+    इस दीपावली पर प्रभु श्री राम आपके जीवन में<br>
+    सुख, समृद्धि और उजाला भर दें 🪔<br><br>
+    <b>जय श्री राम 🙏 | Happy Diwali 🎆</b>
+  </div>
+
+  <button onclick="wish()">🎇 दीपावली की शुभकामना लें 🎇</button>
+
+  <script>
+    // Popup wish
+    function wish() {
+      alert("🌟 जय श्री राम 🌟\nआपको दीपावली की हार्दिक शुभकामनाएँ!");
+      document.body.style.background = "linear-gradient(to right, #330000, #ff6600, #ffcc00)";
+    }
+
+    // Sparkles
+    function createSpark() {
+      const spark = document.createElement('div');
+      spark.classList.add('spark');
+      spark.style.left = Math.random() * window.innerWidth + 'px';
+      spark.style.animationDuration = (3 + Math.random() * 3) + 's';
+      document.body.appendChild(spark);
+      setTimeout(() => spark.remove(), 6000);
+    }
+    setInterval(createSpark, 150);
+  </script>
+
+</body>
+</html>
+

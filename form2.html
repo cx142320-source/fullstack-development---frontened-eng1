@@ -1,0 +1,191 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Slider Example</title>
+
+  <style>
+    /* CSS – Style the page */
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    .slider {
+      width: 500px;
+      height: 300px;
+      overflow: hidden;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .slides {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 1s ease;
+    }
+
+    .slides img {
+      width: 500px;
+      height: 300px;
+      object-fit: cover;
+    }
+
+    .buttons {
+      margin-top: 15px;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      background: #007BFF;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 0 5px;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  HTML – Structure -->
+  <!-- <h1>Simple Image Slider</h1>
+
+  <div class="slider">
+    <div class="slides">
+      <img src="https://picsum.photos/id/1018/500/300" alt="Slide 1">
+      <img src="https://picsum.photos/id/1015/500/300" alt="Slide 2">
+      <img src="https://picsum.photos/id/1016/500/300" alt="Slide 3">
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button onclick="prevSlide()">⬅️ Prev</button>
+    <button onclick="nextSlide()">Next ➡️</button>
+  </div>
+
+  <-- JavaScript – Behavior -->
+  <!-- <script>
+    let index = 0;
+    const slides = document.querySelector('.slides');
+    const totalSlides = document.querySelectorAll('.slides img').length;
+
+    function showSlide() {
+      slides.style.transform = `translateX(${-index * 500}px)`;
+    }
+
+    function nextSlide() {
+      index = (index + 1) % totalSlides;
+      showSlide();
+    }
+
+    function prevSlide() {
+      index = (index - 1 + totalSlides) % totalSlides;
+      showSlide();
+    }
+
+    // Auto slide every 3 seconds
+    setInterval(nextSlide, 3000);
+  </script>
+
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Slider (HTML + CSS Only)</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    /* Slider container */
+    .slider {
+      width: 500px;
+      height: 300px;
+      overflow: hidden;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    /* All slides together */
+    .slides {
+      width: 500%;
+      height: 100%;
+      display: flex;
+      animation: slide 15s infinite;
+    }
+
+    /* Individual image styling */
+    .slides img {
+      width: 500px;
+      height: 300px;
+      object-fit: cover;
+    }
+
+    /* Animation keyframes */
+    @keyframes slide {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(0); }
+
+      25% { transform: translateX(-500px); }
+      45% { transform: translateX(-500px); }
+
+      50% { transform: translateX(-1000px); }
+      70% { transform: translateX(-1000px); }
+
+      75% { transform: translateX(-1500px); }
+      95% { transform: translateX(-1500px); }
+
+      100% { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Auto Image Slider (HTML + CSS)</h1>
+
+  <div class="slider">
+    <div class="slides">
+      <img src="https://picsum.photos/id/1018/500/300" alt="Slide 1">
+      <img src="https://picsum.photos/id/1015/500/300" alt="Slide 2">
+      <img src="https://picsum.photos/id/1016/500/300" alt="Slide 3">
+      <img src="https://picsum.photos/id/1019/500/300" alt="Slide 4">
+    </div>
+  </div>
+
+</body>
+</html>

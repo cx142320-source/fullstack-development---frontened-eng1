@@ -1,0 +1,218 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Simple Chess (HTML + JS)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; display:flex; gap:24px; padding:20px; align-items:flex-start; }
+  .container { max-width:720px; }
+  h1 { margin:0 0 8px 0; font-size:20px; }
+  #board { display:grid; grid-template-columns:repeat(8,64px); gap:0; border:8px solid #222; box-shadow:0 6px 18px rgba(0,0,0,0.25); }
+  .square { width:64px; height:64px; display:flex; align-items:center; justify-content:center; font-size:36px; cursor:pointer; user-select:none; }
+  .light { background:#f0d9b5; }
+  .dark { background:#b58863; }
+  .square.highlight { outline:4px solid rgba(255,255,0,0.45); box-sizing:border-box; }
+  .square.last-move { outline:4px solid rgba(0,200,255,0.25); box-sizing:border-box; }
+  .info { margin-top:12px; font-size:14px; }
+  .controls { margin-top:12px; display:flex; gap:8px; }
+  button { padding:8px 10px; border-radius:6px; border:1px solid #bbb; background:white; cursor:pointer; }
+  pre { background:#f7f7f8; padding:10px; border-radius:6px; overflow:auto; }
+  #status { font-weight:600; }
+  @media (max-width:760px){
+    #board { grid-template-columns:repeat(8,44px); }
+    .square { width:44px; height:44px; font-size:26px; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Simple Chess (click a piece, then target square)</h1>
+    <div id="board" role="grid" aria-label="Chess board"></div>
+    <div class="controls">
+      <button id="resetBtn">Reset</button>
+      <button id="flipBtn">Flip Board</button>
+    </div>
+    <div class="info">
+      <div id="status">White to move</div>
+      <div style="margin-top:6px; font-size:13px; color:#333;">
+        Moves are validated. Limitations: no castling, no en passant, no check/checkmate detection. Pawns auto-promote to Queen.
+      </div>
+    </div>
+  </div>
+
+<script>
+/* Simple Chess implementation (no check/checkmate detection). */
+const pieceToUnicode = {
+  'K_w':'♔','Q_w':'♕','R_w':'♖','B_w':'♗','N_w':'♘','P_w':'♙',
+  'K_b':'♚','Q_b':'♛','R_b':'♜','B_b':'♝','N_b':'♞','P_b':'♟'
+};
+
+let boardEl = document.getElementById('board');
+let statusEl = document.getElementById('status');
+let resetBtn = document.getElementById('resetBtn');
+let flipBtn = document.getElementById('flipBtn');
+
+let orientationWhiteBottom = true;
+let selected = null;
+let lastMove = null;
+
+let state = {
+  board: [], // 8x8, row 0 = top (black's back rank), row7 = bottom (white's back rank)
+  whiteToMove: true
+};
+
+function deepCloneBoard(b){
+  return b.map(row=>row.map(cell => cell ? {...cell} : null));
+}
+
+function initStartingPosition(){
+  const emptyRow = ()=>Array(8).fill(null);
+  let b = [];
+  // row 0 (black back rank)
+  b.push([
+    {type:'R',color:'b'},{type:'N',color:'b'},{type:'B',color:'b'},{type:'Q',color:'b'},
+    {type:'K',color:'b'},{type:'B',color:'b'},{type:'N',color:'b'},{type:'R',color:'b'}
+  ]);
+  // row1 black pawns
+  b.push(Array.from({length:8},()=>({type:'P',color:'b'})));
+  // rows 2-5 empty
+  b.push(emptyRow()); b.push(emptyRow()); b.push(emptyRow()); b.push(emptyRow());
+  // row6 white pawns
+  b.push(Array.from({length:8},()=>({type:'P',color:'w'})));
+  // row7 white back rank
+  b.push([
+    {type:'R',color:'w'},{type:'N',color:'w'},{type:'B',color:'w'},{type:'Q',color:'w'},
+    {type:'K',color:'w'},{type:'B',color:'w'},{type:'N',color:'w'},{type:'R',color:'w'}
+  ]);
+  state.board = b;
+  state.whiteToMove = true;
+  selected = null;
+  lastMove = null;
+}
+
+function render(){
+  boardEl.innerHTML = '';
+  boardEl.style.direction = orientationWhiteBottom ? 'ltr' : 'rtl';
+  // we want to render top-to-bottom visually depending on orientation:
+  const rows = orientationWhiteBottom ? [...Array(8).keys()] : [...Array(8).keys()].reverse();
+  rows.forEach(r => {
+    const cols = orientationWhiteBottom ? [...Array(8).keys()] : [...Array(8).keys()].reverse();
+    cols.forEach(c => {
+      const sq = document.createElement('div');
+      sq.className = 'square ' + (((r+c)&1) ? 'dark' : 'light');
+      sq.dataset.r = r; sq.dataset.c = c;
+      sq.id = `sq_${r}_${c}`;
+      sq.setAttribute('role','button');
+      let piece = state.board[r][c];
+      if(piece){
+        sq.textContent = pieceToUnicode[`${piece.type}_${piece.color}`] || '?';
+      } else {
+        sq.textContent = '';
+      }
+      if(selected && selected.r==r && selected.c==c) sq.classList.add('highlight');
+      if(lastMove && ((lastMove.from.r==r && lastMove.from.c==c) || (lastMove.to.r==r && lastMove.to.c==c))) sq.classList.add('last-move');
+      sq.addEventListener('click', onSquareClick);
+      boardEl.appendChild(sq);
+    });
+  });
+  statusEl.textContent = (state.whiteToMove ? 'White' : 'Black') + ' to move';
+}
+
+function onSquareClick(e){
+  const r = Number(this.dataset.r), c = Number(this.dataset.c);
+  const cell = state.board[r][c];
+  // If nothing selected yet:
+  if(!selected){
+    if(!cell) return; // click empty nothing
+    if((cell.color==='w') !== state.whiteToMove) return; // not your turn
+    selected = {r,c, piece:cell};
+    render();
+    return;
+  }
+
+  // If clicking same square -> deselect
+  if(selected.r===r && selected.c===c){
+    selected = null; render(); return;
+  }
+
+  // Attempt move selected -> target
+  const move = {from:{r:selected.r,c:selected.c}, to:{r,c}};
+  const piece = selected.piece;
+  if(isLegalMove(piece, move.from, move.to, state.board)){
+    makeMove(move);
+    selected = null;
+    render();
+  } else {
+    // If clicking one of your other pieces, switch selection
+    if(cell && cell.color === selected.piece.color){
+      selected = {r,c,piece:cell};
+      render();
+    } else {
+      // illegal, flash highlight
+      flashSquare(`sq_${r}_${c}`);
+    }
+  }
+}
+
+function flashSquare(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.classList.add('highlight');
+  setTimeout(()=>el.classList.remove('highlight'),250);
+}
+
+function makeMove(move){
+  const b = state.board;
+  const p = b[move.from.r][move.from.c];
+  // move/capture
+  b[move.to.r][move.to.c] = p;
+  b[move.from.r][move.from.c] = null;
+
+  // pawn promotion (simple auto-queen)
+  if(p.type==='P'){
+    if((p.color==='w' && move.to.r===0) || (p.color==='b' && move.to.r===7)){
+      p.type='Q';
+    }
+  }
+
+  state.whiteToMove = !state.whiteToMove;
+  lastMove = {from:move.from, to:move.to, piece:p};
+}
+
+function isLegalMove(piece, from, to, board){
+  // Can't capture own piece
+  const target = board[to.r][to.c];
+  if(target && target.color === piece.color) return false;
+
+  const dr = to.r - from.r;
+  const dc = to.c - from.c;
+  const absdr = Math.abs(dr), absdc = Math.abs(dc);
+
+  switch(piece.type){
+    case 'P':
+      return legalPawnMove(piece, from, to, board);
+    case 'N':
+      // L-shape
+      return (absdr===1 && absdc===2) || (absdr===2 && absdc===1);
+    case 'B':
+      if(absdr !== absdc) return false;
+      return isPathClear(from,to,board);
+    case 'R':
+      if(!(dr===0 || dc===0)) return false;
+      return isPathClear(from,to,board);
+    case 'Q':
+      if(!(dr===0 || dc===0 || absdr===absdc)) return false;
+      return isPathClear(from,to,board);
+    case 'K':
+      // single square any dir (no castling)
+      return Math.max(absdr,absdc) === 1;
+    default:
+      return false;
+  }
+}
+
+function legalPawnMove(pawn, from, to, board){
+  const dir = (pawn.color==='w') ? -1 : 1; // white moves up (row--), black down (row++)
+  const sta
